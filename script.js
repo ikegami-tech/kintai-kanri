@@ -952,16 +952,11 @@ function handleCellAction(actionType) {
       let cleanMemo = raw
         .replace(/\[(?:IN|OUT)_LOC:[^\]]*\]/gi, '')
         .replace(/\[.*?\]/g, '')
-        .replace(/管理者修正/g, ''); // 休日出勤を消さずに残す
+        .replace(/管理者修正|【翌日】/g, '');
 
-      if (cleanMemo.includes('直行') && cleanMemo.includes('直帰')) {
-          const parts = cleanMemo.split('直帰');
-          cleanMemo = parts[0].split('直行')[0]; 
-      } else if (cleanMemo.includes('直行')) {
-          cleanMemo = cleanMemo.split('直行')[0];
-      } else if (cleanMemo.includes('直帰')) {
-          cleanMemo = cleanMemo.split('直帰')[0];
-      }
+      cleanMemo = cleanMemo.replace(/(?:^|\n)(?:直行|直帰)\n[\s\S]*?※このメールは勤怠管理システムからの自動送信です。/g, '');
+      cleanMemo = cleanMemo.replace(/(?:^|\n)(?:直行|直帰)\n(?:おはようございます|お疲れ様です)[\s\S]*?(?=\n(?:直行|直帰|休日出勤|【)|$)/g, '');
+      cleanMemo = cleanMemo.replace(/^(?:直行・直帰|直行|直帰)$/gm, '');
 
       let otherMemo = cleanMemo.trim();
 
@@ -2302,14 +2297,9 @@ async function renderMatrixTable() {
               .replace(/\[.*?\]/g, '')
               .replace(/管理者修正|【翌日】/g, '');
 
-            if (cleanMemo.includes('直行') && cleanMemo.includes('直帰')) {
-                const parts = cleanMemo.split('直帰');
-                cleanMemo = parts[0].split('直行')[0];
-            } else if (cleanMemo.includes('直行')) {
-                cleanMemo = cleanMemo.split('直行')[0];
-            } else if (cleanMemo.includes('直帰')) {
-                cleanMemo = cleanMemo.split('直帰')[0];
-            }
+            cleanMemo = cleanMemo.replace(/(?:^|\n)(?:直行|直帰)\n[\s\S]*?※このメールは勤怠管理システムからの自動送信です。/g, '');
+            cleanMemo = cleanMemo.replace(/(?:^|\n)(?:直行|直帰)\n(?:おはようございます|お疲れ様です)[\s\S]*?(?=\n(?:直行|直帰|休日出勤|【)|$)/g, '');
+            cleanMemo = cleanMemo.replace(/^(?:直行・直帰|直行|直帰)$/gm, '');
 
             let otherMemo = cleanMemo.trim();
             let tooltipParts = [];
@@ -2557,14 +2547,9 @@ async function renderDailyTable() {
           .replace(/\[.*?\]/g, '')
           .replace(/管理者修正|【翌日】/g, '');
 
-        if (cleanMemo.includes('直行') && cleanMemo.includes('直帰')) {
-          const parts = cleanMemo.split('直帰');
-          cleanMemo = parts[0].split('直行')[0];
-        } else if (cleanMemo.includes('直行')) {
-          cleanMemo = cleanMemo.split('直行')[0];
-        } else if (cleanMemo.includes('直帰')) {
-          cleanMemo = cleanMemo.split('直帰')[0];
-        }
+        cleanMemo = cleanMemo.replace(/(?:^|\n)(?:直行|直帰)\n[\s\S]*?※このメールは勤怠管理システムからの自動送信です。/g, '');
+        cleanMemo = cleanMemo.replace(/(?:^|\n)(?:直行|直帰)\n(?:おはようございます|お疲れ様です)[\s\S]*?(?=\n(?:直行|直帰|休日出勤|【)|$)/g, '');
+        cleanMemo = cleanMemo.replace(/^(?:直行・直帰|直行|直帰)$/gm, '');
 
         let otherMemo = cleanMemo.trim();
         otherMemo = otherMemo.replace(/(【(?:有給|遅刻|欠勤|早退|午前休|午後休|代休|午前代休|午後代休)】)\s*\d{2}:\d{2}〜\d{2}:\d{2}/g, '$1');
