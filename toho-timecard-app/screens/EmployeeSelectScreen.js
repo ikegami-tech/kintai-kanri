@@ -15,6 +15,7 @@ import {
   TouchableWithoutFeedback,
   PanResponder,
   AppState,
+  Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -23,6 +24,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
 import { CONFIG } from '../constants/config';
 import { COLORS } from '../constants/theme';
+import { getEmployeePhoto } from '../constants/employeePhotos';
 
 const screenWidth = Dimensions.get('window').width;
 const cardWidth = (screenWidth - 10) / 4;
@@ -40,6 +42,35 @@ const INITIAL_TABS = [
   { label: 'ラ', regex: /^[ラ-ロら-ろ]/ },
   { label: 'ワ', regex: /^[ワ-ンわ-ん]/ },
 ];
+
+// ★追加: 従業員の顔写真を表示するアイコン（写真がない人は SmaregiFaceIcon を使う）
+const EmployeePhotoIcon = ({ isWorking, source }) => {
+  const color = isWorking ? '#ffffff' : '#788d9e';
+  return (
+    <View style={{ position: 'relative', width: 42, height: 42, justifyContent: 'center', alignItems: 'center' }}>
+      <Image
+        source={source}
+        resizeMode="cover"
+        style={{
+          width: 38,
+          height: 38,
+          borderRadius: 19,
+          borderWidth: 1.5,
+          borderColor: color,
+          backgroundColor: '#ffffff',
+          opacity: isWorking ? 1 : 0.55, // 出勤前は少し薄く表示
+        }}
+      />
+      {!isWorking && (
+        /* 出勤前：右上の zZ マーク（顔アイコンと同じ） */
+        <View style={{ position: 'absolute', top: -2, right: -4, flexDirection: 'row', alignItems: 'flex-start' }}>
+          <Text style={{ fontSize: 10, color: '#788d9e', fontWeight: 'bold', marginTop: 4, marginRight: 1 }}>z</Text>
+          <Text style={{ fontSize: 14, color: '#788d9e', fontWeight: 'bold' }}>Z</Text>
+        </View>
+      )}
+    </View>
+  );
+};
 
 const SmaregiFaceIcon = ({ isWorking }) => {
   const color = isWorking ? '#ffffff' : '#788d9e';
@@ -410,7 +441,13 @@ export default function EmployeeSelectScreen({ navigation }) {
         
         {/* ★正方形の中でアイコンが綺麗に中央に配置されるよう flex: 1 を追加 */}
         <View style={[{ transform: [{ scale: isTablet ? (isLandscape ? 2.2 : 1.6) : 1 }] }, isTablet && { flex: 1, justifyContent: 'center' }]}>
-          <SmaregiFaceIcon isWorking={isWorking} />
+          {(() => {
+            // ★修正: 写真が登録されていれば写真、なければこれまでの顔アイコン
+            const photo = getEmployeePhoto(item);
+            return photo
+              ? <EmployeePhotoIcon isWorking={isWorking} source={photo} />
+              : <SmaregiFaceIcon isWorking={isWorking} />;
+          })()}
         </View>
 
         <Text style={[styles.empNameText, isTablet && { fontSize: 14, fontWeight: 'bold', marginBottom: 2 }, isWorking && styles.empNameWorkingText]} numberOfLines={2}>
